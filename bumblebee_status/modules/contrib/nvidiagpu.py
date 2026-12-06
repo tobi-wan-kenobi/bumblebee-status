@@ -69,7 +69,7 @@ class Module(core.module.Module):
                 elif key == "Fan Speed":
                     fanspeed = val.split(" ")[0]
                 elif title == "Utilization":
-                    if key == "Gpu":
+                    if key.lower() == "gpu":
                         gpuUsagePct = val.split(" ")[0]
                     elif key == "Memory":
                         memIoPct = val.split(" ")[0]
