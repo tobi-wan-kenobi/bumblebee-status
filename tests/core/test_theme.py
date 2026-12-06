@@ -46,6 +46,11 @@ def walTheme():
 
 
 @pytest.fixture
+def xresourcesTheme():
+    return {"colors": ["xresources"]}
+
+
+@pytest.fixture
 def cycleValueTheme():
     return {"defaults": {"fg": ["red", "green", "blue"]}}
 
@@ -153,6 +158,17 @@ def test_wal_special(mocker, walTheme):
     theme = core.theme.Theme(raw_data=walTheme)
 
     assert theme.keywords() == {"background": "#ff0000"}
+
+
+def test_xresources_colors(mocker, xresourcesTheme):
+    query = mocker.patch("util.xresources.query")
+    query.side_effect = lambda key: "#" + key
+
+    theme = core.theme.Theme(raw_data=xresourcesTheme)
+
+    expected = {"background": "#background", "foreground": "#foreground"}
+    expected.update({"color" + str(i): "#color" + str(i) for i in range(16)})
+    assert theme.keywords() == expected
 
 
 def test_cycle_value(cycleValueTheme):

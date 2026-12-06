@@ -112,10 +112,10 @@ class Theme(object):
                         result[key] = wal[field][key]
             if name.lower() == "xresources":
                 for key in ("background", "foreground"):
-                    result[key] = xresources.query(key)
+                    result[key] = util.xresources.query(key)
                 for i in range(16):
-                    key = color + str(i)
-                    result[key] = xresources.query(key)
+                    key = "color" + str(i)
+                    result[key] = util.xresources.query(key)
 
             return result
         except Exception as e:
