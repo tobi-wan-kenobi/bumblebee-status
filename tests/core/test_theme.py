@@ -85,7 +85,7 @@ def test_defaults(defaultsTheme):
     assert theme.get("bg") == defaultsTheme["defaults"]["bg"]
 
 
-def test_cycle(mocker, cycleTheme):
+def test_cycle(cycleTheme):
     theme = core.theme.Theme(raw_data=cycleTheme)
 
     assert theme.get("bg", "previous") == None
@@ -101,9 +101,7 @@ def test_cycle(mocker, cycleTheme):
     assert theme.get("fg") == cycleTheme["cycle"][2]["fg"]
     assert theme.get("bg") == cycleTheme["cycle"][2]["bg"]
 
-    stdout = mocker.patch("core.output.sys.stdout")
-
-    core.event.trigger("draw")
+    theme.begin()
 
     assert theme.get("fg") == cycleTheme["cycle"][0]["fg"]
     assert theme.get("bg") == cycleTheme["cycle"][0]["bg"]

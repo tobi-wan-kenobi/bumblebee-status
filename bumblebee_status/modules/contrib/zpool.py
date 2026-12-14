@@ -29,9 +29,9 @@ Be aware of security implications of doing this!
 contributed by `adam-dej <https://github.com/adam-dej>`_ - many thanks!
 """
 
+import re
 import time
 import logging
-from pkg_resources import parse_version
 
 log = logging.getLogger(__name__)
 
@@ -39,6 +39,22 @@ import core.module
 
 import util.cli
 import util.format
+
+
+def parse_version(version):
+    """Turn a ZFS version such as "2.1.5" into a comparable tuple.
+
+    Missing parts count as zero ("0.8" == "0.8.0") and a non-numeric tail
+    marks a pre-release, which sorts before its release ("0.8.0rc1" < "0.8.0").
+    """
+    numbers = []
+    prerelease = False
+    for part in version.split("."):
+        number, tail = re.match(r"(\d*)(.*)", part).groups()
+        numbers.append(int(number or 0))
+        prerelease = prerelease or bool(tail)
+    numbers += [0] * (3 - len(numbers))
+    return tuple(numbers) + (0 if prerelease else 1,)
 
 
 class Module(core.module.Module):
