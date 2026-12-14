@@ -15,7 +15,7 @@ Parameters:
     * sensors2.field_include: Comma separated list of chip to include (defaults to '' will include all by default, example: 'temp,fan')
     * sensors2.field_exclude: Comma separated list of chip to exclude (defaults to '' will exclude none by default)
     * sensors2.chip_field_exclude: Comma separated list of chip field to exclude (defaults to '' will exclude none by default, example: 'coretemp-isa-0000.temp1,coretemp-isa-0000.fan1')
-    * sensors2.chip_field_include: Comma-separated list of adaper field to include (defaults to '' will include all by default)
+    * sensors2.chip_field_include: Comma-separated list of adapter field to include (defaults to '' will include all by default)
 """
 
 import re

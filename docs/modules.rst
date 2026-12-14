@@ -108,7 +108,7 @@ and python module:
 
 Parameters:
     * layout-xkb.showname: Boolean that indicate whether the full name should be displayed. Defaults to false (only the symbol will be displayed)
-    * layout-xkb.show_variant: Boolean that indecates whether the variant name should be displayed. Defaults to true.
+    * layout-xkb.show_variant: Boolean that indicates whether the variant name should be displayed. Defaults to true.
 
 .. image:: ../screenshots/layout.png
 
@@ -124,7 +124,7 @@ and python module:
 
 Parameters:
     * layout-xkb.showname: Boolean that indicate whether the full name should be displayed. Defaults to false (only the symbol will be displayed)
-    * layout-xkb.show_variant: Boolean that indecates whether the variant name should be displayed. Defaults to true.
+    * layout-xkb.show_variant: Boolean that indicates whether the variant name should be displayed. Defaults to true.
 
 layout_xkb
 ~~~~~~~~~~
@@ -138,7 +138,7 @@ and python module:
 
 Parameters:
     * layout-xkb.showname: Boolean that indicate whether the full name should be displayed. Defaults to false (only the symbol will be displayed)
-    * layout-xkb.show_variant: Boolean that indecates whether the variant name should be displayed. Defaults to true.
+    * layout-xkb.show_variant: Boolean that indicates whether the variant name should be displayed. Defaults to true.
 
 load
 ~~~~
@@ -334,7 +334,7 @@ Parameters:
     * sensors2.field_include: Comma separated list of chip to include (defaults to '' will include all by default, example: 'temp,fan')
     * sensors2.field_exclude: Comma separated list of chip to exclude (defaults to '' will exclude none by default)
     * sensors2.chip_field_exclude: Comma separated list of chip field to exclude (defaults to '' will exclude none by default, example: 'coretemp-isa-0000.temp1,coretemp-isa-0000.fan1')
-    * sensors2.chip_field_include: Comma-separated list of adaper field to include (defaults to '' will include all by default)
+    * sensors2.chip_field_include: Comma-separated list of adapter field to include (defaults to '' will include all by default)
 
 .. image:: ../screenshots/sensors2.png
 

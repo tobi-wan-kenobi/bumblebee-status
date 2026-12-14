@@ -123,7 +123,7 @@ module, rather than from the widget itself.
 The ``state()`` method simply returns a list of strings, which make up
 the state this particular widget has.
 
-The themeing code then iterates these states and selects the matching
+The theming code then iterates these states and selects the matching
 theme information from the theme file. This, it does by performing a "best match"
 search through the theme, like this:
 

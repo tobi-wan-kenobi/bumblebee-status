@@ -9,7 +9,7 @@ and python module:
 
 Parameters:
     * layout.showname: Boolean that indicate whether the full name should be displayed. Defaults to false (only the symbol will be displayed)
-    * layout.show_variant: Boolean that indecates whether the variant name should be displayed. Defaults to true.
+    * layout.show_variant: Boolean that indicates whether the variant name should be displayed. Defaults to true.
     * layout.highlight_if_not: String that indicates the highlight_if_not layout. Widget goes into "warning" state if not on the highlight_if_not layout. If not set, the widget never indicates a "warning"
 """
 
