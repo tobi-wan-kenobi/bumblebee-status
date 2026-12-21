@@ -6,6 +6,7 @@ Right now, it uses (in order of preference):
     - http://free.ipwhois.io/ - 10k free requests/month
     - http://ipapi.co/ - 30k free requests/month
     - http://ip-api.com/ - ~2m free requests/month
+    - https://api.ip2location.io/ - 1k free keyless requests/day
 
 """
 
@@ -50,7 +51,18 @@ __sources = [
             "city": "city_name",
             "ip": "public_ip",
         },
-    }
+    },
+    {
+        "url": "https://api.ip2location.io/",
+        "mapping": {
+            "latitude": "latitude",
+            "longitude": "longitude",
+            "country_name": "country_name",
+            "country_code": "country_code",
+            "city_name": "city_name",
+            "ip": "public_ip",
+        },
+    },
 ]
 
 
