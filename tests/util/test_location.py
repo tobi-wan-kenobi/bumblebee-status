@@ -54,4 +54,36 @@ def test_secondary_provider(mocker, urllib_req, secondaryLocation):
     assert util.location.public_ip() == secondaryLocation["query"]
 
 
+@pytest.fixture
+def ip2locationResponse():
+    return {
+        "ip": "8.8.8.8",
+        "country_code": "US",
+        "country_name": "United States of America",
+        "city_name": "Mountain View",
+        "latitude": 37.38605,
+        "longitude": -122.08385,
+    }
+
+
+def test_ip2location_fallback_provider(mocker, urllib_req, ip2locationResponse):
+    urlopen = mocker.MagicMock()
+    urlopen.read.return_value = json.dumps(ip2locationResponse)
+    urllib_req.urlopen.side_effect = [
+        RuntimeError(),
+        RuntimeError(),
+        RuntimeError(),
+        urlopen,
+    ]
+
+    assert util.location.country() == ip2locationResponse["country_name"]
+    assert util.location.country_code() == ip2locationResponse["country_code"]
+    assert util.location.city_name() == ip2locationResponse["city_name"]
+    assert util.location.coordinates() == (
+        ip2locationResponse["latitude"],
+        ip2locationResponse["longitude"],
+    )
+    assert util.location.public_ip() == ip2locationResponse["ip"]
+
+
 # vim: tabstop=8 expandtab shiftwidth=4 softtabstop=4
