@@ -39,7 +39,7 @@ import util.popup
 def generate_callback(callback, path, name):
     return lambda: callback(os.path.join(path, name))
 
-def build_menu(parent, current_directory, callback):
+def build_menu(config, parent, current_directory, callback):
     with os.scandir(current_directory) as it:
         for entry in it:
             if entry.name.startswith("."):
@@ -52,9 +52,12 @@ def build_menu(parent, current_directory, callback):
                 )
 
             else:
-                submenu = util.popup.menu(self.__config, parent, leave=False)
+                submenu = util.popup.menu(config, parent, leave=False)
                 build_menu(
-                    submenu, os.path.join(current_directory, entry.name), callback
+                    config,
+                    submenu,
+                    os.path.join(current_directory, entry.name),
+                    callback,
                 )
                 parent.add_cascade(entry.name, submenu)
 
@@ -75,7 +78,7 @@ class Module(core.module.Module):
     def popup(self, widget):
         menu = util.popup.menu(self.__config, leave=False)
 
-        build_menu(menu, self.__path, self.__callback)
+        build_menu(self.__config, menu, self.__path, self.__callback)
         menu.show(widget, offset_x=self.__offx, offset_y=self.__offy)
 
     def __reset(self):

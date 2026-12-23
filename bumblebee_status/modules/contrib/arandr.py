@@ -64,7 +64,7 @@ class Module(core.module.Module):
         of three ways: launch arandr, select a pre-set screenlayout, toggle a
         display.
         """
-        menu = popup.menu()
+        menu = popup.menu(self.__config)
         menu.add_menuitem(
             "arandr",
             callback=partial(execute, self.manager, ignore_errors=True)
