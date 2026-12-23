@@ -987,6 +987,7 @@ Parameters:
     * getcrypto.getbtc: 0 for not getting price of BTC, 1 for getting it (default).
     * getcrypto.geteth: 0 for not getting price of ETH, 1 for getting it (default).
     * getcrypto.getltc: 0 for not getting price of LTC, 1 for getting it (default).
+    * getcrypto.getnano: 1 for getting price of Nano (XNO), 0 for not getting it (default).
     * getcrypto.getcur: Set the currency to display the price in, usd is the default.
 
 contributed by `Ryunaq <https://github.com/Ryunaq>`_ - many thanks!
