@@ -82,7 +82,7 @@ class Module(core.module.Module):
             return "?"
         if self.__showminmax:
             return (
-                self.city() if self.__showcity else ""
+                (self.city() if self.__showcity else "")
                 + self.temperature()
                 + "  Hi:"
                 + self.tempmax()
