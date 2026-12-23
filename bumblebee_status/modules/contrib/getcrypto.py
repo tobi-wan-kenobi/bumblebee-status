@@ -10,6 +10,7 @@ Parameters:
     * getcrypto.getbtc: 0 for not getting price of BTC, 1 for getting it (default).
     * getcrypto.geteth: 0 for not getting price of ETH, 1 for getting it (default).
     * getcrypto.getltc: 0 for not getting price of LTC, 1 for getting it (default).
+    * getcrypto.getnano: 1 for getting price of Nano (XNO), 0 for not getting it (default).
     * getcrypto.getcur: Set the currency to display the price in, usd is the default.
 
 contributed by `Ryunaq <https://github.com/Ryunaq>`_ - many thanks!
@@ -32,6 +33,7 @@ def getfromkrak(coin, currency):
         "Btc": ["xbt", "XXBTZ"],
         "Eth": ["eth", "XETHZ"],
         "Ltc": ["ltc", "XLTCZ"],
+        "Nano": ["nano", "NANO"],
     }
     data = abbrev.get(coin, None)
     if not data:
@@ -60,6 +62,7 @@ class Module(core.module.Module):
         self.__getbtc = util.format.asbool(self.parameter("getbtc", True))
         self.__geteth = util.format.asbool(self.parameter("geteth", True))
         self.__getltc = util.format.asbool(self.parameter("getltc", True))
+        self.__getnano = util.format.asbool(self.parameter("getnano", False))
         self.__getcur = self.parameter("getcur", "usd")
         core.input.register(
             self, button=core.input.LEFT_MOUSE, cmd="xdg-open https://cryptowat.ch/"
@@ -70,20 +73,16 @@ class Module(core.module.Module):
 
     def update(self):
         currency = self.__getcur
-        btcprice, ethprice, ltcprice = "", "", ""
+        prices = []
         if self.__getbtc:
-            btcprice = getfromkrak("Btc", currency)
+            prices.append(getfromkrak("Btc", currency))
         if self.__geteth:
-            ethprice = getfromkrak("Eth", currency)
+            prices.append(getfromkrak("Eth", currency))
         if self.__getltc:
-            ltcprice = getfromkrak("Ltc", currency)
-        self.__curprice = (
-            btcprice
-            + " " * (self.__getbtc * self.__geteth)
-            + ethprice
-            + " " * (self.__getltc * max(self.__getbtc, self.__geteth))
-            + ltcprice
-        )
+            prices.append(getfromkrak("Ltc", currency))
+        if self.__getnano:
+            prices.append(getfromkrak("Nano", currency))
+        self.__curprice = " ".join(price for price in prices if price)
 
 
 # vim: tabstop=8 expandtab shiftwidth=4 softtabstop=4
