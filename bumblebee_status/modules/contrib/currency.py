@@ -8,8 +8,8 @@ Requires the following python packages:
 
 Parameters:
     * currency.interval: Interval in minutes between updates, default is 1.
-    * currency.source: Source currency (ex. 'GBP', 'EUR'). Defaults to 'auto', which infers the local one from IP address.
-    * currency.destination: Comma-separated list of destination currencies (defaults to 'USD,EUR')
+    * currency.source: Source currency (ex. 'GBP', 'EUR'), or 'auto' for the local one, inferred from the IP address. Defaults to 'GBP'.
+    * currency.destination: Comma-separated list of destination currencies, can include 'auto' (defaults to 'USD,EUR,auto')
     * currency.sourceformat: String format for source formatting; Defaults to '{}: {}' and has two variables,
       the base symbol and the rate list
     * currency.destinationdelimiter: Delimiter used for separating individual rates (defaults to '|')
@@ -43,7 +43,7 @@ API_URL = "https://markets.ft.com/data/currencies/ajax/conversion?baseCurrency={
 
 
 def load_country_to_currency():
-    return [
+    countries = [
         {"country": "Afghanistan", "currency_code": "AFN"},
         {"country": "Albania", "currency_code": "ALL"},
         {"country": "Algeria", "currency_code": "DZD"},
@@ -63,7 +63,7 @@ def load_country_to_currency():
         {"country": "Bahrain", "currency_code": "BHD"},
         {"country": "Bangladesh", "currency_code": "BDT"},
         {"country": "Barbados", "currency_code": "BBD"},
-        {"country": "Belarus", "currency_code": "BYR"},
+        {"country": "Belarus", "currency_code": "BYN"},
         {"country": "Belgium", "currency_code": "EUR"},
         {"country": "Belize", "currency_code": "BZD"},
         {"country": "Benin", "currency_code": "XOF"},
@@ -76,7 +76,7 @@ def load_country_to_currency():
         {"country": "Brazil", "currency_code": "BRL"},
         {"country": "British Indian Ocean Territory", "currency_code": "USD"},
         {"country": "Brunei", "currency_code": "BND"},
-        {"country": "Bulgaria", "currency_code": "BGN"},
+        {"country": "Bulgaria", "currency_code": "EUR"},
         {"country": "Burkina Faso", "currency_code": "XOF"},
         {"country": "Burundi", "currency_code": "BIF"},
         {"country": "Cambodia", "currency_code": "KHR"},
@@ -95,7 +95,7 @@ def load_country_to_currency():
         {"country": "Congo", "currency_code": "XAF"},
         {"country": "Cook Islands", "currency_code": "NZD"},
         {"country": "Costa Rica", "currency_code": "CRC"},
-        {"country": "Croatia", "currency_code": "HRK"},
+        {"country": "Croatia", "currency_code": "EUR"},
         {"country": "Cuba", "currency_code": "CUP"},
         {"country": "Cyprus", "currency_code": "EUR"},
         {"country": "Czech Republic", "currency_code": "CZK"},
@@ -104,9 +104,9 @@ def load_country_to_currency():
         {"country": "Dominica", "currency_code": "XCD"},
         {"country": "Dominican Republic", "currency_code": "DOP"},
         {"country": "East Timor", "currency_code": "USD"},
-        {"country": "Ecuador", "currency_code": "ECS"},
+        {"country": "Ecuador", "currency_code": "USD"},
         {"country": "Egypt", "currency_code": "EGP"},
-        {"country": "El Salvador", "currency_code": "SVC"},
+        {"country": "El Salvador", "currency_code": "USD"},
         {"country": "England", "currency_code": "GBP"},
         {"country": "Equatorial Guinea", "currency_code": "XAF"},
         {"country": "Eritrea", "currency_code": "ERN"},
@@ -131,9 +131,9 @@ def load_country_to_currency():
         {"country": "Grenada", "currency_code": "XCD"},
         {"country": "Guadeloupe", "currency_code": "EUR"},
         {"country": "Guam", "currency_code": "USD"},
-        {"country": "Guatemala", "currency_code": "QTQ"},
+        {"country": "Guatemala", "currency_code": "GTQ"},
         {"country": "Guinea", "currency_code": "GNF"},
-        {"country": "Guinea-Bissau", "currency_code": "CFA"},
+        {"country": "Guinea-Bissau", "currency_code": "XOF"},
         {"country": "Guyana", "currency_code": "GYD"},
         {"country": "Haiti", "currency_code": "HTG"},
         {"country": "Heard Island and McDonald Islands", "currency_code": "AUD"},
@@ -159,17 +159,17 @@ def load_country_to_currency():
         {"country": "Kuwait", "currency_code": "KWD"},
         {"country": "Kyrgyzstan", "currency_code": "KGS"},
         {"country": "Laos", "currency_code": "LAK"},
-        {"country": "Latvia", "currency_code": "LVL"},
+        {"country": "Latvia", "currency_code": "EUR"},
         {"country": "Lebanon", "currency_code": "LBP"},
         {"country": "Lesotho", "currency_code": "LSL"},
         {"country": "Liberia", "currency_code": "LRD"},
         {"country": "Libyan Arab Jamahiriya", "currency_code": "LYD"},
         {"country": "Liechtenstein", "currency_code": "CHF"},
-        {"country": "Lithuania", "currency_code": "LTL"},
+        {"country": "Lithuania", "currency_code": "EUR"},
         {"country": "Luxembourg", "currency_code": "EUR"},
         {"country": "Macao", "currency_code": "MOP"},
         {"country": "North Macedonia", "currency_code": "MKD"},
-        {"country": "Madagascar", "currency_code": "MGF"},
+        {"country": "Madagascar", "currency_code": "MGA"},
         {"country": "Malawi", "currency_code": "MWK"},
         {"country": "Malaysia", "currency_code": "MYR"},
         {"country": "Maldives", "currency_code": "MVR"},
@@ -177,7 +177,7 @@ def load_country_to_currency():
         {"country": "Malta", "currency_code": "EUR"},
         {"country": "Marshall Islands", "currency_code": "USD"},
         {"country": "Martinique", "currency_code": "EUR"},
-        {"country": "Mauritania", "currency_code": "MRO"},
+        {"country": "Mauritania", "currency_code": "MRU"},
         {"country": "Mauritius", "currency_code": "MUR"},
         {"country": "Mayotte", "currency_code": "EUR"},
         {"country": "Mexico", "currency_code": "MXN"},
@@ -188,7 +188,7 @@ def load_country_to_currency():
         {"country": "Montserrat", "currency_code": "XCD"},
         {"country": "Morocco", "currency_code": "MAD"},
         {"country": "Mozambique", "currency_code": "MZN"},
-        {"country": "Myanmar", "currency_code": "MMR"},
+        {"country": "Myanmar", "currency_code": "MMK"},
         {"country": "Namibia", "currency_code": "NAD"},
         {"country": "Nauru", "currency_code": "AUD"},
         {"country": "Nepal", "currency_code": "NPR"},
@@ -208,7 +208,7 @@ def load_country_to_currency():
         {"country": "Oman", "currency_code": "OMR"},
         {"country": "Pakistan", "currency_code": "PKR"},
         {"country": "Palau", "currency_code": "USD"},
-        {"country": "Palestine", "currency_code": null},
+        {"country": "Palestine", "currency_code": "ILS"},
         {"country": "Panama", "currency_code": "PAB"},
         {"country": "Papua New Guinea", "currency_code": "PGK"},
         {"country": "Paraguay", "currency_code": "PYG"},
@@ -230,12 +230,12 @@ def load_country_to_currency():
         {"country": "Saint Vincent and the Grenadines", "currency_code": "XCD"},
         {"country": "Samoa", "currency_code": "WST"},
         {"country": "San Marino", "currency_code": "EUR"},
-        {"country": "Sao Tome and Principe", "currency_code": "STD"},
+        {"country": "Sao Tome and Principe", "currency_code": "STN"},
         {"country": "Saudi Arabia", "currency_code": "SAR"},
         {"country": "Scotland", "currency_code": "GBP"},
         {"country": "Senegal", "currency_code": "XOF"},
         {"country": "Seychelles", "currency_code": "SCR"},
-        {"country": "Sierra Leone", "currency_code": "SLL"},
+        {"country": "Sierra Leone", "currency_code": "SLE"},
         {"country": "Singapore", "currency_code": "SGD"},
         {"country": "Slovakia", "currency_code": "EUR"},
         {"country": "Slovenia", "currency_code": "EUR"},
@@ -249,7 +249,7 @@ def load_country_to_currency():
         {"country": "South Korea", "currency_code": "KRW"},
         {"country": "South Sudan", "currency_code": "SSP"},
         {"country": "Spain", "currency_code": "EUR"},
-        {"country": "SriLanka", "currency_code": "LKR"},
+        {"country": "Sri Lanka", "currency_code": "LKR"},
         {"country": "Sudan", "currency_code": "SDG"},
         {"country": "Suriname", "currency_code": "SRD"},
         {"country": "Svalbard and Jan Mayen", "currency_code": "NOK"},
@@ -279,7 +279,7 @@ def load_country_to_currency():
         {"country": "Uruguay", "currency_code": "UYU"},
         {"country": "Uzbekistan", "currency_code": "UZS"},
         {"country": "Vanuatu", "currency_code": "VUV"},
-        {"country": "Venezuela", "currency_code": "VEF"},
+        {"country": "Venezuela", "currency_code": "VES"},
         {"country": "Vietnam", "currency_code": "VND"},
         {"country": "Virgin Islands, British", "currency_code": "USD"},
         {"country": "Virgin Islands, U.S.", "currency_code": "USD"},
@@ -287,10 +287,10 @@ def load_country_to_currency():
         {"country": "Wallis and Futuna", "currency_code": "XPF"},
         {"country": "Western Sahara", "currency_code": "MAD"},
         {"country": "Yemen", "currency_code": "YER"},
-        {"country": "Yugoslavia", "currency_code": null},
         {"country": "Zambia", "currency_code": "ZMW"},
-        {"country": "Zimbabwe", "currency_code": "ZWD"},
+        {"country": "Zimbabwe", "currency_code": "ZWG"},
     ]
+    return {entry["country"]: entry["currency_code"] for entry in countries}
 
 
 class Module(core.module.Module):
@@ -352,12 +352,8 @@ class Module(core.module.Module):
 
     def find_local_currency(self):
         """Use geolocation lookup to find local currency"""
-        try:
-            country = util.location.country()
-            currency_map = load_country_to_currency()
-            return currency_map.get(country, DEFAULT_SRC)
-        except:
-            return DEFAULT_SRC
+        country = util.location.country()
+        return load_country_to_currency().get(country, DEFAULT_SRC)
 
     def fmt_rate(self, rate):
         float_rate = float(rate.replace(",", ""))
