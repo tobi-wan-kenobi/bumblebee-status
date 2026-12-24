@@ -90,6 +90,51 @@ class TestNetworkTrafficUnit(TestCase):
         assert download_widget(module).full_text() == '30.00MiB/s'
         assert upload_widget(module).full_text() == '512.00KiB/s'
 
+    @mock.patch('psutil.net_io_counters')
+    @mock.patch('netifaces.gateways')
+    @mock.patch('netifaces.AF_INET', 1)
+    def test_network_comes_and_goes(self, gateways_mock, net_io_counters_mock):
+        net_io_counters_mock.return_value = io_counters_mock(0, 0)
+        gateways_mock.return_value = { 'default': {} }
+
+        module = build_module()
+        module.update()
+
+        assert download_widget(module).full_text() == '0.00B/s'
+
+        gateways_mock.return_value = gateways_response()
+        module.update()
+        net_io_counters_mock.return_value = io_counters_mock(
+            mb_to_bytes(30),
+            mb_to_bytes(0.5)
+        )
+        module.update()
+
+        assert download_widget(module).full_text() == '30.00MiB/s'
+        assert upload_widget(module).full_text() == '512.00KiB/s'
+
+        gateways_mock.return_value = { 'default': {} }
+        module.update()
+
+        assert download_widget(module).full_text() == '0.00B/s'
+        assert upload_widget(module).full_text() == '0.00B/s'
+
+    @mock.patch('psutil.net_io_counters')
+    @mock.patch('netifaces.gateways')
+    @mock.patch('netifaces.AF_INET', 1)
+    def test_change_of_the_adapter(self, gateways_mock, net_io_counters_mock):
+        counters = io_counters_mock(mb_to_bytes(30), mb_to_bytes(20))
+        counters['eth0'] = io_counters_mock(mb_to_bytes(1), mb_to_bytes(1))['lo']
+        net_io_counters_mock.return_value = counters
+        gateways_mock.return_value = gateways_response()
+
+        module = build_module()
+        gateways_mock.return_value = { 'default': { 1: ('10.0.0.10', 'eth0') } }
+        module.update()
+
+        assert download_widget(module).full_text() == '0.00B/s'
+        assert upload_widget(module).full_text() == '0.00B/s'
+
     def test_widget_states(self):
         module = build_module()
 

@@ -35,16 +35,9 @@ class Module(core.module.Module):
         self.widgets()[0].set("theme.minwidth", "0000000KiB/s")
         self.widgets()[1].set("theme.minwidth", "0000000KiB/s")
 
-        try:
-            self._bandwidth = BandwidthInfo()
-
-            self._rate_recv = 0
-            self._rate_sent = 0
-            self._bytes_recv = self._bandwidth.bytes_recv()
-            self._bytes_sent = self._bandwidth.bytes_sent()
-        except Exception:
-            """ We do not want do explode anything """
-            pass
+        self._bandwidth = BandwidthInfo()
+        self._last = None
+        self.update()
 
     def state(self, widget):
         """Return the widget state"""
@@ -58,16 +51,20 @@ class Module(core.module.Module):
 
     def update(self):
         try:
-            bytes_recv = self._bandwidth.bytes_recv()
-            bytes_sent = self._bandwidth.bytes_sent()
-
-            self._rate_recv = bytes_recv - self._bytes_recv
-            self._rate_sent = bytes_sent - self._bytes_sent
-
-            self._bytes_recv, self._bytes_sent = bytes_recv, bytes_sent
+            adapter = self._bandwidth.default_network_adapter()
+            counters = self._bandwidth.io_counters()[adapter]
+            current = (adapter, counters.bytes_recv, counters.bytes_sent)
         except Exception:
             """ We do not want do explode anything """
-            pass
+            current = None
+
+        self._rate_recv = 0
+        self._rate_sent = 0
+        # Only the counters of the same adapter can be compared
+        if current and self._last and current[0] == self._last[0]:
+            self._rate_recv = current[1] - self._last[1]
+            self._rate_sent = current[2] - self._last[2]
+        self._last = current
 
     def download_rate(self, _):
         return "{}/s".format(util.format.byte(self._rate_recv))
@@ -78,19 +75,6 @@ class Module(core.module.Module):
 
 class BandwidthInfo(object):
     """Get received/sent bytes from network adapter"""
-
-    def bytes_recv(self):
-        """Return received bytes"""
-        return self.bandwidth().bytes_recv
-
-    def bytes_sent(self):
-        """Return sent bytes"""
-        return self.bandwidth().bytes_sent
-
-    def bandwidth(self):
-        """Return bandwidth information"""
-        io_counters = self.io_counters()
-        return io_counters[self.default_network_adapter()]
 
     @classmethod
     def default_network_adapter(cls):
