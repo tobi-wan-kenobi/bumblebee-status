@@ -74,6 +74,12 @@ def test_byteformat():
     assert byte(1024 * 1024 * 1024 * 1024 * 2) in ["2048.00GiB", "2.00TiB"]
 
 
+def test_byteformat_beyond_the_largest_unit():
+    assert byte(2 * 1024 ** 5) == "2048.00TiB"
+    assert byte(1024 ** 6, "{:.0f}") == "1048576TiB"
+    assert byte(5 * 1000 ** 5, sys="SI") == "5000.00TB"
+
+
 def test_duration():
     assert duration(4 * 60 * 60 + 20 * 60) == "04:20:00"
     assert duration(4 * 60 * 60 + 20 * 60, unit=True) == "04:20:00h"

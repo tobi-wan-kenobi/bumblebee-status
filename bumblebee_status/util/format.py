@@ -97,7 +97,7 @@ def byte(val, fmt="{:.2f}", sys="IEC"):
         if val < div:
             return "{}{}B".format(fmt, unit).format(val)
         val /= div
-    return "{}{}".format(fmt).format(val * div, final)
+    return "{}{}".format(fmt, final).format(val * div)
 
 
 __seconds_pattern = re.compile(r"(([\d\.?]+)h)?(([\d\.]+)m)?([\d\.]+)?s?")
