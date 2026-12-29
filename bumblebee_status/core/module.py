@@ -2,6 +2,7 @@ import os
 import importlib
 import importlib.util
 import logging
+import sys
 import threading
 
 import core.config
@@ -18,27 +19,32 @@ except Exception as e:
 
 log = logging.getLogger(__name__)
 
+
 def import_user(module_short, config, theme):
     usermod = os.path.expanduser("~/.config/bumblebee-status/modules/{}.py".format(module_short))
-    if os.path.exists(usermod):
-        if hasattr(importlib, "machinery"):
-            log.debug("importing {} from user via machinery".format(module_short))
-            mod = importlib.machinery.SourceFileLoader("modules.{}".format(module_short),
-                os.path.expanduser(usermod)).load_module()
-            return getattr(mod, "Module")(config, theme)
+    if not os.path.isfile(usermod):
+        raise ImportError("not found")
+
+    name = "modules.{}".format(module_short)
+    log.debug("importing %s from %s", name, usermod)
+    spec = importlib.util.spec_from_file_location(name, usermod)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load {}".format(usermod))
+
+    mod = importlib.util.module_from_spec(spec)
+    # Like a normal import, make the module visible while its code runs.
+    previous = sys.modules.get(name)
+    sys.modules[name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        if previous is None:
+            sys.modules.pop(name, None)
         else:
-            log.debug("importing {} from user via importlib.util".format(module_short))
-            try:
-                spec = importlib.util.spec_from_file_location("modules.{}".format(module_short), usermod)
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                return mod.Module(config, theme)
-            except Exception as e:
-                spec = importlib.util.find_spec("modules.{}".format(module_short), usermod)
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                return mod.Module(config, theme)
-    raise ImportError("not found")
+            sys.modules[name] = previous
+        raise
+    return mod.Module(config, theme)
+
 
 """Loads a module by name
 

@@ -66,6 +66,47 @@ def test_loadvalid_module():
     assert module.state(None) == []
 
 
+@pytest.fixture
+def user_module(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    directory = tmp_path / ".config" / "bumblebee-status" / "modules"
+    directory.mkdir(parents=True)
+    yield directory / "user-test.py"
+    sys.modules.pop("modules.user-test", None)
+
+
+def test_load_user_module(user_module, empty_config):
+    user_module.write_text(
+        "import sys\n"
+        "import core.module\n"
+        "class Module(core.module.Module):\n"
+        "    source = sys.modules[__name__]\n"
+    )
+    theme = object()
+    module = core.module.load("user-test:alias", empty_config, theme)
+    assert module.module_name == "user-test"
+    assert module.id == "alias"
+    assert module.theme is theme
+    assert module.source is sys.modules["modules.user-test"]
+
+
+def test_failed_user_module_import_leaves_no_partial_module(user_module, empty_config):
+    user_module.write_text("raise RuntimeError('broken plugin')\n")
+    with pytest.raises(RuntimeError, match="broken plugin"):
+        core.module.load("user-test", empty_config)
+    assert "modules.user-test" not in sys.modules
+
+
+def test_failed_user_module_reload_restores_previous_module(user_module, empty_config):
+    user_module.write_text("class Module:\n    def __init__(self, config, theme): pass\n")
+    core.module.load("user-test", empty_config)
+    previous = sys.modules["modules.user-test"]
+    user_module.write_text("raise RuntimeError('broken plugin')\n")
+    with pytest.raises(RuntimeError, match="broken plugin"):
+        core.module.load("user-test", empty_config)
+    assert sys.modules["modules.user-test"] is previous
+
+
 def test_empty_widgets():
     module = core.module.Module(widgets=[])
     assert module.widgets() == []
