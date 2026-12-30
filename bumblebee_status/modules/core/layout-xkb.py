@@ -68,7 +68,7 @@ class Module(core.module.Module):
                 )
             self.__value = name
         except Exception as e:
-            print("got exception: {}".format(e))
+            log.error("got exception: {}".format(e))
             self.__value = "n/a"
         return self.__value
 
@@ -76,7 +76,6 @@ class Module(core.module.Module):
         if self.__highlight_if_not == None:
             return []
         if self.__highlight_if_not != self.__value:
-            print("warning")
             return ["warning"]
         return []
 

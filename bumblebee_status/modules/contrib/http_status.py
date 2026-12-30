@@ -10,6 +10,8 @@ Parameters:
 contributed by `valkheim <https://github.com/valkheim>`_ - many thanks!
 """
 
+import logging
+
 from requests import head
 
 import psutil
@@ -39,7 +41,7 @@ class Module(core.module.Module):
         try:
             res = head(self.__target)
         except Exception as e:
-            print(e)
+            logging.error(str(e))
             return self.UNK
         else:
             status = str(res.status_code)
