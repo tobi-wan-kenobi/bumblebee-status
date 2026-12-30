@@ -783,8 +783,8 @@ Requires the following python packages:
 
 Parameters:
     * currency.interval: Interval in minutes between updates, default is 1.
-    * currency.source: Source currency (ex. 'GBP', 'EUR'). Defaults to 'auto', which infers the local one from IP address.
-    * currency.destination: Comma-separated list of destination currencies (defaults to 'USD,EUR')
+    * currency.source: Source currency (ex. 'GBP', 'EUR'), or 'auto' for the local one, inferred from the IP address. Defaults to 'GBP'.
+    * currency.destination: Comma-separated list of destination currencies, can include 'auto' (defaults to 'USD,EUR,auto')
     * currency.sourceformat: String format for source formatting; Defaults to '{}: {}' and has two variables,
       the base symbol and the rate list
     * currency.destinationdelimiter: Delimiter used for separating individual rates (defaults to '|')
