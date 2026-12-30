@@ -9,7 +9,8 @@ Parameters:
    * zpool.format: Format string, tags {name}, {used}, {left}, {size}, {percentfree}, {percentuse},
      {status}, {shortstatus}, {fragpercent}, {deduppercent} are supported.
      (Default: '{name} {used}/{size} ({percentfree}%)')
-   * zpool.showio: Show also widgets detailing current read and write I/O (Default: true)
+   * zpool.showio: Show also widgets detailing current read and write I/O (Default: true).
+     With ZFS 2.1 and later, this is the sum of all mounted datasets, including reads from the cache.
    * zpool.ioformat: Format string for I/O widget, tags {ops} (operations per seconds) and {band}
      (bandwidth) are supported. (Default: '{band}')
    * zpool.warnfree: Warn if free space is below this percentage (Default: 10)
@@ -29,6 +30,7 @@ Be aware of security implications of doing this!
 contributed by `adam-dej <https://github.com/adam-dej>`_ - many thanks!
 """
 
+import glob
 import re
 import time
 import logging
@@ -74,6 +76,44 @@ class Module(core.module.Module):
         self._showio = util.format.asbool(self.parameter("showio", default=True))
         self._ioformat = self.parameter("ioformat", default="{band}")
         self._warnfree = int(self.parameter("warnfree", default=10))
+        self._iostats = {}
+
+    @staticmethod
+    def _read_iostat(name):
+        """Bytes read, bytes written, reads and writes of a pool so far
+
+        `zpool iostat` has them too, but it blocks and was causing issues.
+        """
+        path = "/proc/spl/kstat/zfs/{}/".format(name)
+        try:
+            with open(path + "io", "r") as f:
+                return list(map(int, f.readlines()[2].split()[:4]))
+        except IOError:
+            pass
+
+        # ZFS 2.1 and later have no such file, they only count per dataset
+        totals = {"nread": 0, "nwritten": 0, "reads": 0, "writes": 0}
+        for dataset in glob.glob(glob.escape(path) + "objset-*"):
+            try:
+                with open(dataset, "r") as f:
+                    for line in f:
+                        fields = line.split()
+                        if fields and fields[0] in totals:
+                            totals[fields[0]] += int(fields[-1])
+            except IOError:
+                pass  # unmounted in the meantime
+        return [totals[key] for key in ("nread", "nwritten", "reads", "writes")]
+
+    def _iorates(self, name, iostat):
+        """Rates per second since the previous update, 0 in the first one"""
+        now = time.monotonic()
+        last_time, last_iostat = self._iostats.get(name, (now, iostat))
+        self._iostats[name] = (now, iostat)
+        elapsed = now - last_time
+        if elapsed <= 0:
+            return [0] * len(iostat)
+        # the totals shrink when a dataset is unmounted
+        return [max(new - old, 0) / elapsed for new, old in zip(iostat, last_iostat)]
 
     def update(self):
         self.clear_widgets()
@@ -128,21 +168,7 @@ class Module(core.module.Module):
                 cap = cap.rstrip("%")
                 percentuse = int(cap)
                 percentfree = 100 - percentuse
-                # There is a command, zpool iostat, which is however blocking and was therefore
-                # causing issues.
-                # Instead, we read file `/proc/spl/kstat/zfs/<poolname>/io` which contains
-                # cumulative I/O statistics since boot (or pool creation). We store these values
-                # (and timestamp) during each widget update, and during the next widget update we
-                # use them to compute delta of transferred bytes, and using the last and current
-                # timestamp the rate at which they have been transferred.
-                with open("/proc/spl/kstat/zfs/{}/io".format(name), "r") as f:
-                    # Third row provides data we need, we are interested in the first 4 values.
-                    # More info about this file can be found here:
-                    # https://github.com/zfsonlinux/zfs/blob/master/lib/libspl/include/sys/kstat.h#L580
-                    # The 4 values are:
-                    # nread, nwritten, reads, writes
-                    iostat = list(map(int, f.readlines()[2].split()[:4]))
-            except (ValueError, IOError):
+            except ValueError:
                 # Unable to parse info about this pool, skip it
                 continue
 
@@ -152,25 +178,10 @@ class Module(core.module.Module):
             widget = self.widget(name)
             if not widget:
                 widget = self.add_widget(name=name)
-                widget.set("last_iostat", [0, 0, 0, 0])
-                widget.set("last_timestamp", 0)
 
-            delta_iostat = [b - a for a, b in zip(iostat, widget.get("last_iostat"))]
-            widget.set("last_iostat", iostat)
-
-            # From docs:
-            #   > Note that even though the time is always returned as a floating point number, not
-            #   > all systems provide time with a better precision than 1 second.
-            # Be aware that that may affect the precision of reported I/O
-            # Also, during one update cycle the reported I/O may be garbage if the system time
-            # was changed.
-            timestamp = time.time()
-            delta_timestamp = widget.get("last_timestamp") - timestamp
-            widget.set("last_timestamp", time.time())
-
-            # abs is there because sometimes the result is -0
-            rate_iostat = [abs(x / delta_timestamp) for x in delta_iostat]
-            nread, nwritten, reads, writes = rate_iostat
+            nread, nwritten, reads, writes = self._iorates(
+                name, self._read_iostat(name)
+            )
 
             # theme.minwidth is not set since these values are not expected to change
             # rapidly
@@ -203,17 +214,17 @@ class Module(core.module.Module):
                     w.set(
                         "theme.minwidth",
                         self._ioformat.format(
-                            ops=9999, band=util.format.bytefmt(999.99 * (1024 ** 2))
+                            ops=9999, band=util.format.byte(999.99 * (1024 ** 2))
                         ),
                     )
                 widget_w.full_text(
                     self._ioformat.format(
-                        ops=round(writes), band=util.format.bytefmt(nwritten)
+                        ops=round(writes), band=util.format.byte(nwritten)
                     )
                 )
                 widget_r.full_text(
                     self._ioformat.format(
-                        ops=round(reads), band=util.format.bytefmt(nread)
+                        ops=round(reads), band=util.format.byte(nread)
                     )
                 )
 

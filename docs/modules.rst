@@ -2048,7 +2048,8 @@ Parameters:
    * zpool.format: Format string, tags {name}, {used}, {left}, {size}, {percentfree}, {percentuse},
      {status}, {shortstatus}, {fragpercent}, {deduppercent} are supported.
      (Default: '{name} {used}/{size} ({percentfree}%)')
-   * zpool.showio: Show also widgets detailing current read and write I/O (Default: true)
+   * zpool.showio: Show also widgets detailing current read and write I/O (Default: true).
+     With ZFS 2.1 and later, this is the sum of all mounted datasets, including reads from the cache.
    * zpool.ioformat: Format string for I/O widget, tags {ops} (operations per seconds) and {band}
      (bandwidth) are supported. (Default: '{band}')
    * zpool.warnfree: Warn if free space is below this percentage (Default: 10)
